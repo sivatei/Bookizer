@@ -45,3 +45,12 @@ CREATE TABLE IF NOT EXISTS book_files (
   content_type TEXT NOT NULL,
   data         BYTEA NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  id         TEXT PRIMARY KEY,
+  email      TEXT NOT NULL DEFAULT '',
+  name       TEXT NOT NULL DEFAULT '',
+  image_url  TEXT NOT NULL DEFAULT '',
+  created_at BIGINT NOT NULL,
+  last_seen  BIGINT NOT NULL
+);

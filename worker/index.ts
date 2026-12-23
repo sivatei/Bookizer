@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
-import { verifyToken } from '@clerk/backend'
+import { createClerkClient, verifyToken } from '@clerk/backend'
 import { neon } from '@neondatabase/serverless'
 
 type Bindings = {
@@ -44,7 +44,34 @@ const fileOf = (form: FormData, name: string) => {
   return v instanceof File && v.size > 0 ? v : null
 }
 
-app.get('/api/me', (c) => c.json({ userId: c.get('userId'), isAdmin: isAdmin(c) }))
+app.get('/api/me', async (c) => {
+  const userId = c.get('userId')
+  const db = sql(c)
+  const now = Date.now()
+  let email = ''
+  let name = ''
+  let imageUrl = ''
+  try {
+    const clerk = createClerkClient({ secretKey: c.env.CLERK_SECRET_KEY })
+    const user = await clerk.users.getUser(userId)
+    email = user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? ''
+    name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim()
+    imageUrl = user.imageUrl ?? ''
+  } catch {
+    /* still record the user id even if profile lookup fails */
+  }
+  await db.query(
+    `INSERT INTO users (id, email, name, image_url, created_at, last_seen)
+     VALUES ($1, $2, $3, $4, $5, $5)
+     ON CONFLICT (id) DO UPDATE SET
+       email = CASE WHEN $2 <> '' THEN $2 ELSE users.email END,
+       name = CASE WHEN $3 <> '' THEN $3 ELSE users.name END,
+       image_url = CASE WHEN $4 <> '' THEN $4 ELSE users.image_url END,
+       last_seen = $5`,
+    [userId, email, name, imageUrl, now],
+  )
+  return c.json({ userId, isAdmin: isAdmin(c) })
+})
 
 app.get('/api/books', async (c) => {
   const db = sql(c)
