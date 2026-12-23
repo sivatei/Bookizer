@@ -1,0 +1,22 @@
+{
+  "name": "bookizer",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // One Worker serves the built React app and the /api routes.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bookizer", "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID" }
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "bookizer-files" }
+  ],
+  "vars": {
+    // Your Clerk user id (looks like user_2abc...). Only this account can add, edit, or delete books.
+    "ADMIN_USER_ID": ""
+  }
+}

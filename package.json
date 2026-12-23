@@ -1,0 +1,33 @@
+{
+  "name": "bookizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "wrangler dev --port 8787",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "build": "npm run typecheck && vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "db:local": "wrangler d1 execute bookizer --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute bookizer --remote --file=schema.sql"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.41.0",
+    "@clerk/clerk-react": "^5.61.12",
+    "hono": "^5.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-pdf": "^11.1.0",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  }
+}
