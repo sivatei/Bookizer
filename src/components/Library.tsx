@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Plus, Search } from 'lucide-react'
 import { api, Book, Status } from '../api'
+import BookDetails from './BookDetails'
 import BookForm from './BookForm'
 import Cover from './Cover'
 
@@ -23,6 +24,8 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<Sort>('new')
   const [editing, setEditing] = useState<null | 'new' | Book>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selectedBook = useMemo(() => books.find((b) => b.id === selectedId) ?? null, [books, selectedId])
 
   const load = useCallback(async () => {
     try {
@@ -38,13 +41,22 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
     load()
   }, [load])
 
-  const categories = useMemo(() => [...new Set(books.map((b) => b.category).filter(Boolean))].sort(), [books])
+  const splitCategories = (raw: string) =>
+    raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+
+  const categories = useMemo(
+    () => [...new Set(books.flatMap((b) => splitCategories(b.category)))].sort(),
+    [books],
+  )
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return books
       .filter((b) => !needle || `${b.title} ${b.author} ${b.category} ${b.description}`.toLowerCase().includes(needle))
-      .filter((b) => !category || b.category === category)
+      .filter((b) => !category || splitCategories(b.category).includes(category))
       .filter((b) => filter === 'all' || b.status === filter)
       .sort((a, b) =>
         sort === 'title'
@@ -58,10 +70,26 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
   async function changeStatus(book: Book, value: string) {
     const status = value === 'none' ? null : (value as Status)
     setBooks((all) =>
-      all.map((b) => (b.id === book.id ? { ...b, status, last_page: status ? b.last_page : null } : b)),
+      all.map((b) =>
+        b.id === book.id
+          ? { ...b, status, last_page: status ? b.last_page : null, rating: status ? b.rating : null }
+          : b,
+      ),
     )
     try {
       await api.setProgress(book.id, { status: value as Status | 'none' })
+    } catch (e) {
+      setError((e as Error).message)
+      load()
+    }
+  }
+
+  async function changeRating(book: Book, rating: number | null) {
+    setBooks((all) =>
+      all.map((b) => (b.id === book.id ? { ...b, rating, status: b.status ?? 'reading' } : b)),
+    )
+    try {
+      await api.setProgress(book.id, { rating })
     } catch (e) {
       setError((e as Error).message)
       load()
@@ -81,14 +109,17 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
   return (
     <main className="library">
       <div className="toolbar">
-        <input
-          type="search"
-          className="search"
-          placeholder="Search title, author, or category"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search books"
-        />
+        <div className="search-wrap">
+          <Search size={16} className="search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="search"
+            placeholder="Search title, author, or category"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search books"
+          />
+        </div>
         <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
           <option value="">All categories</option>
           {categories.map((c) => (
@@ -96,13 +127,14 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
           ))}
         </select>
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by">
-          <option value="new">Newest first</option>
-          <option value="title">Title</option>
-          <option value="author">Author</option>
+          <option value="new">Sort: Newest</option>
+          <option value="title">Sort: Title (A–Z)</option>
+          <option value="author">Sort: Author (A–Z)</option>
         </select>
         {isAdmin && (
           <button className="btn primary" onClick={() => setEditing('new')}>
-            Add book
+            <Plus size={16} aria-hidden="true" />
+            <span>Add book</span>
           </button>
         )}
       </div>
@@ -133,34 +165,53 @@ export default function Library({ isAdmin }: { isAdmin: boolean }) {
       <ul className="grid">
         {shown.map((b) => (
           <li key={b.id} className="book">
-            <Link to={`/read/${b.id}`} className="cover-link" aria-label={`Read ${b.title}`}>
+            <button
+              type="button"
+              className="cover-link cover-btn"
+              aria-label={`View details for ${b.title}`}
+              onClick={() => setSelectedId(b.id)}
+            >
               <Cover book={b} />
-            </Link>
-            <h2>{b.title}</h2>
-            {b.author && <p className="author">{b.author}</p>}
-            {b.category && <p className="category">{b.category}</p>}
-            {b.description && <p className="desc">{b.description}</p>}
-            {b.status === 'reading' && (b.last_page ?? 1) > 1 && <p className="progress">Stopped on page {b.last_page}</p>}
-            <select value={b.status ?? 'none'} onChange={(e) => changeStatus(b, e.target.value)} aria-label={`Status of ${b.title}`}>
-              <option value="none">Not on a list</option>
-              <option value="want">Want to read</option>
-              <option value="reading">Reading</option>
-              <option value="finished">Finished</option>
-            </select>
-            {isAdmin && (
-              <div className="admin-actions">
-                <button className="link" onClick={() => setEditing(b)}>Edit</button>
-                <button className="link danger" onClick={() => remove(b)}>Delete</button>
+            </button>
+            <h2>
+              <button type="button" className="title-btn" onClick={() => setSelectedId(b.id)}>
+                {b.title}
+              </button>
+            </h2>
+            {b.rating && (
+              <div className="card-stars" aria-label={`Rated ${b.rating} out of 5`}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span key={n} className={b.rating! >= n ? 'on' : ''}>
+                    ★
+                  </span>
+                ))}
               </div>
             )}
           </li>
         ))}
       </ul>
 
+      {selectedBook && (
+        <BookDetails
+          book={selectedBook}
+          isAdmin={isAdmin}
+          onChangeStatus={changeStatus}
+          onChangeRating={changeRating}
+          onEdit={(book) => {
+            setSelectedId(null)
+            setEditing(book)
+          }}
+          onDelete={(book) => {
+            setSelectedId(null)
+            remove(book)
+          }}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
+
       {editing && (
         <BookForm
           book={editing === 'new' ? undefined : editing}
-          categories={categories}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null)

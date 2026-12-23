@@ -1,4 +1,23 @@
 export type Status = 'want' | 'reading' | 'finished'
+export type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink'
+
+export type Bookmark = {
+  id: string
+  book_id: string
+  page: number
+  note: string
+  created_at: number
+}
+
+export type Highlight = {
+  id: string
+  book_id: string
+  page: number
+  quote: string
+  color: HighlightColor
+  note: string
+  created_at: number
+}
 
 export type Book = {
   id: string
@@ -11,6 +30,7 @@ export type Book = {
   has_cover: number
   status: Status | null
   last_page: number | null
+  rating: number | null
 }
 
 let getToken: () => Promise<string | null> = async () => null
@@ -45,7 +65,7 @@ export const api = {
   deleteBook: async (id: string) => {
     await call(`/api/books/${id}`, { method: 'DELETE' })
   },
-  setProgress: async (id: string, body: { status?: Status | 'none'; lastPage?: number }) => {
+  setProgress: async (id: string, body: { status?: Status | 'none'; lastPage?: number; rating?: number | null }) => {
     await call(`/api/books/${id}/progress`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -54,6 +74,28 @@ export const api = {
   },
   coverBlob: async (id: string): Promise<Blob> => (await call(`/api/books/${id}/cover`)).blob(),
   // The reader downloads the whole PDF with a fresh token, then renders it locally.
-  // The same function is where offline copies will be checked first.
   pdfBlob: async (id: string): Promise<Blob> => (await call(`/api/books/${id}/pdf`)).blob(),
+  annotations: async (id: string): Promise<{ bookmarks: Bookmark[]; highlights: Highlight[] }> =>
+    (await call(`/api/books/${id}/annotations`)).json(),
+  addBookmark: async (id: string, body: { page: number; note?: string }): Promise<Bookmark> =>
+    (await call(`/api/books/${id}/bookmarks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })).json(),
+  deleteBookmark: async (id: string, bookmarkId: string) => {
+    await call(`/api/books/${id}/bookmarks/${bookmarkId}`, { method: 'DELETE' })
+  },
+  addHighlight: async (
+    id: string,
+    body: { page: number; quote: string; color?: HighlightColor; note?: string },
+  ): Promise<Highlight> =>
+    (await call(`/api/books/${id}/highlights`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })).json(),
+  deleteHighlight: async (id: string, highlightId: string) => {
+    await call(`/api/books/${id}/highlights/${highlightId}`, { method: 'DELETE' })
+  },
 }

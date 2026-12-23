@@ -1,3 +1,4 @@
-# Used by `wrangler dev` only. In production run: npx wrangler secret put CLERK_SECRET_KEY
+# Used by `wrangler dev` only. In production run: npx wrangler secret put CLERK_SECRET_KEY / DATABASE_URL
 CLERK_SECRET_KEY=sk_test_xxx
+DATABASE_URL=postgresql://user:pass@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require
 ADMIN_USER_ID=user_xxx

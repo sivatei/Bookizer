@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
-import { SignedIn, SignedOut, SignInButton, UserButton, useAuth } from '@clerk/clerk-react'
+import { Show, SignInButton, UserButton, useAuth } from '@clerk/react'
+import { BookOpen, Bookmark, LogIn, Star } from 'lucide-react'
 import { api, setTokenGetter } from './api'
 import Library from './components/Library'
 import Reader from './components/Reader'
@@ -25,33 +26,61 @@ export default function App() {
       {!reading && (
         <header className="bar">
           <Link to="/" className="brand">
-            Bookizer
+            <img src="/logo.png" alt="" className="brand-logo" />
+            <span>Bookizer</span>
           </Link>
           <div className="bar-right">
             <ThemeControls />
-            <SignedIn>
+            <Show when="signed-in">
               <UserButton />
-            </SignedIn>
+            </Show>
           </div>
         </header>
       )}
       {isLoaded && (
         <>
-          <SignedOut>
+          <Show when="signed-out">
             <main className="welcome">
-              <h1>Your PDF library, open on any device.</h1>
-              <p>Sign in with Google to browse the shelf, pick up where you stopped reading, and keep track of what you want to read next.</p>
-              <SignInButton mode="modal">
-                <button className="btn primary">Sign in</button>
-              </SignInButton>
+              <div className="welcome-hero">
+                <span className="welcome-eyebrow">Digital Reading Workspace</span>
+                <h1>A focused library for reading, organizing, and annotating.</h1>
+                <p>
+                  Access curated PDF books across devices, resume at your exact page, and keep bookmarks, highlights,
+                  and notes in one place.
+                </p>
+                <SignInButton mode="modal">
+                  <button className="btn primary welcome-cta">
+                    <LogIn size={17} aria-hidden="true" />
+                    <span>Sign in to Bookizer</span>
+                  </button>
+                </SignInButton>
+              </div>
+
+              <div className="welcome-features">
+                <div className="feature-card">
+                  <BookOpen size={20} className="feature-icon" aria-hidden="true" />
+                  <h2>Seamless Reading</h2>
+                  <p>In-browser PDF reader with responsive zoom, keyboard navigation, and automatic page sync.</p>
+                </div>
+                <div className="feature-card">
+                  <Bookmark size={20} className="feature-icon" aria-hidden="true" />
+                  <h2>Notes &amp; Highlights</h2>
+                  <p>Bookmark key pages, highlight passages in color, and jump directly back to any note.</p>
+                </div>
+                <div className="feature-card">
+                  <Star size={20} className="feature-icon" aria-hidden="true" />
+                  <h2>Structured Shelves</h2>
+                  <p>Filter by category, rate titles, and organize Reading, Want to Read, and Finished lists.</p>
+                </div>
+              </div>
             </main>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             <Routes>
               <Route path="/" element={<Library isAdmin={isAdmin} />} />
               <Route path="/read/:id" element={<Reader />} />
             </Routes>
-          </SignedIn>
+          </Show>
         </>
       )}
     </>

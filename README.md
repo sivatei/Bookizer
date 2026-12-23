@@ -1,40 +1,36 @@
 # Bookizer
 
 A personal PDF library. React + Vite frontend, one Cloudflare Worker (Hono) for the API,
-D1 for data, R2 for PDFs and covers, Clerk (Google sign-in) for accounts.
+Neon Postgres for data and PDF/cover storage, Clerk for accounts.
 
-**Built so far:** sign in with Google, admin upload/edit/delete (cover, title, author, category,
-description), search, category filter, sorting, reading lists (Want to read / Reading / Finished),
-in-browser PDF reader with zoom and automatic last-page saving, light/dark mode and accent color,
+**Built so far:** sign in with Clerk, admin upload/edit/delete (live cover preview, title, author, multi-category tags,
+description), search, category filter, sorting, book details view with 5-star ratings and reading lists (Want to read / Reading / Finished),
+in-browser PDF reader with zoom, automatic last-page saving, bookmarks & notes, text highlights,
+full-screen theme customization (light/dark/sepia modes, colors, fonts, text size, header style, and layout),
 responsive layout for phone, tablet, and desktop.
-
-**Next milestones:** offline copies (2 books), bookmarks and notes, highlights.
 
 ## 1. Accounts you need (all have free plans)
 - **Clerk** (clerk.com): create an application, turn on **Google** under social connections.
   Copy the publishable key (`pk_...`) and secret key (`sk_...`).
-- **Cloudflare**: `npx wrangler login`. Cloudflare may ask for a payment method before it enables R2,
-  even though the free allowance should cover personal use. Check R2 pricing and set a billing alert.
+- **Neon** (neon.tech): create a Postgres project and copy the pooled `DATABASE_URL`.
+- **Cloudflare**: `npx wrangler login` (for hosting the Worker and static frontend).
 
 ## 2. Run it locally
 ```bash
 npm install
 cp .env.example .env            # put your Clerk publishable key in it
-cp .dev.vars.example .dev.vars  # put your Clerk secret key in it
-npm run db:local                # creates local tables
+cp .dev.vars.example .dev.vars  # put your Clerk secret key, Neon DATABASE_URL, and ADMIN_USER_ID in it
 npm run dev:api                 # terminal 1: API on :8787
 npm run dev                     # terminal 2: app on :5173
 ```
 Sign in once, then copy your user id from the Clerk dashboard (Users, `user_...`) into
-`ADMIN_USER_ID` in `.dev.vars`, and restart `dev:api`. You are now the admin.
+`ADMIN_USER_ID` in `.dev.vars` (or `wrangler.jsonc`), and restart `dev:api`. You are now the admin.
 
 ## 3. Deploy to Cloudflare
 ```bash
-npx wrangler d1 create bookizer          # paste the database_id into wrangler.jsonc
-npx wrangler r2 bucket create bookizer-files
 # set "ADMIN_USER_ID" in wrangler.jsonc (vars)
 npx wrangler secret put CLERK_SECRET_KEY
-npm run db:remote
+npx wrangler secret put DATABASE_URL
 npm run deploy                           # builds and publishes; reads VITE_CLERK_PUBLISHABLE_KEY from .env
 ```
 Notes:

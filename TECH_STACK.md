@@ -1,6 +1,6 @@
 # Bookizer Tech Stack
 
-Bookizer is a personal PDF library web application built with a React + Vite frontend and a Cloudflare Workers backend using Hono, D1, R2, and Clerk.
+Bookizer is a personal PDF library web application built with a React + Vite frontend and a Cloudflare Workers backend using Hono, Neon Postgres, and Clerk.
 
 ## Architecture Overview
 
@@ -10,8 +10,7 @@ A single Cloudflare Worker serves both the compiled Single Page Application (SPA
 Browser (React SPA + react-pdf)
   ├── Static Assets ──▶ Cloudflare Workers Assets (./dist)
   └── /api/* (Bearer JWT) ──▶ Cloudflare Worker (Hono + @clerk/backend)
-                                ├── Cloudflare D1 (SQLite metadata & reading progress)
-                                └── Cloudflare R2 (PDFs & cover images)
+                                └── Neon Postgres (books, progress, ratings, annotations & PDF/cover files)
 ```
 
 ---
@@ -23,7 +22,8 @@ Browser (React SPA + react-pdf)
 | **React** | `^19.3.1` | UI component library (`react`, `react-dom`) |
 | **React Router DOM** | `^7.18.8` | Client-side routing (`/` library, `/read/:id` PDF reader) |
 | **react-pdf** | `^11.1.0` | In-browser PDF rendering backed by `pdfjs-dist` (`pdf.worker.min.mjs`) |
-| **Clerk React** | `^5.61.12` | Authentication UI (`SignInButton`, `UserButton`) and session token management (`@clerk/clerk-react`) |
+| **Clerk React** | `^6.22.4` | Authentication UI (`SignInButton`, `UserButton`, `Show`) and session token management (`@clerk/react`) |
+| **Lucide React** | `^1.47.0` | UI icon library (`lucide-react`) across navigation, search, reader, and dialogs |
 | **CSS Custom Properties** | — | Vanilla CSS (`src/styles.css`) with `data-theme` light/dark mode and `--accent` customization persisted in `localStorage` |
 
 ---
@@ -34,8 +34,7 @@ Browser (React SPA + react-pdf)
 | --- | --- | --- |
 | **Cloudflare Workers** | `compatibility_date: 2025-06-01`, `nodejs_compat` | Serverless runtime hosting both the API and static SPA assets (`worker/index.ts`) |
 | **Hono** | `^5.0.5` | Lightweight HTTP web framework for `/api/*` routes and auth middleware |
-| **Cloudflare D1** | Binding: `DB` (`bookizer`) | Managed SQLite database storing `books` and `user_books` tables (`schema.sql`) |
-| **Cloudflare R2** | Binding: `BUCKET` (`bookizer-files`) | Object storage for uploaded PDF files (`pdf/<id>.pdf`) and cover images (`cover/<id>`) |
+| **Neon Postgres** | `@neondatabase/serverless` (`DATABASE_URL`) | Serverless Postgres database storing `books`, `user_books`, `bookmarks`, `highlights`, and `book_files` (`BYTEA` PDFs & covers) (`schema.sql`) |
 | **Clerk Backend** | `^3.41.0` | Server-side JWT verification (`verifyToken`) on every `/api/*` request (`@clerk/backend`) |
 
 ---
@@ -62,9 +61,9 @@ Browser (React SPA + react-pdf)
 ## Key Project Files
 
 - [`package.json`](package.json) — Dependencies and npm scripts
-- [`wrangler.jsonc`](wrangler.jsonc) — Cloudflare Worker, Assets, D1, and R2 configuration
+- [`wrangler.jsonc`](wrangler.jsonc) — Cloudflare Worker and Assets configuration
 - [`vite.config.ts`](vite.config.ts) — Vite + React plugin and `/api` dev proxy
-- [`schema.sql`](schema.sql) — D1 SQLite schema (`books` and `user_books`)
+- [`schema.sql`](schema.sql) — Neon Postgres schema (`books`, `user_books`, `bookmarks`, `highlights`, `book_files`)
 - [`worker/index.ts`](worker/index.ts) — Hono API and Clerk JWT middleware
 - [`src/App.tsx`](src/App.tsx) — Root application, routing, and Clerk auth wrapper
 - [`src/components/Reader.tsx`](src/components/Reader.tsx) — `react-pdf` reader with zoom, keyboard navigation, and progress saving

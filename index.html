@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2b6a5f" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <title>Bookizer</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
@@ -12,6 +13,14 @@
         var d = document.documentElement;
         d.dataset.theme = t.mode || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         if (t.accent) d.style.setProperty('--accent', t.accent);
+        if (t.onAccent) d.style.setProperty('--on-accent', t.onAccent);
+        if (t.bg) d.style.setProperty('--bg', t.bg);
+        if (t.surface) d.style.setProperty('--surface', t.surface);
+        if (t.ink) d.style.setProperty('--ink', t.ink);
+        if (t.font) {
+          d.style.setProperty('--font-body', t.font);
+          d.style.setProperty('--font-heading', t.font);
+        }
       } catch (e) {}
     </script>
   </head>
