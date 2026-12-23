@@ -47,3 +47,4 @@ Notes:
 - `worker/index.ts`: API (auth check, books, covers, PDFs, reading progress)
 - `src/components/Library.tsx`, `Reader.tsx`, `BookForm.tsx`: the three main screens
 - `schema.sql`: database tables
+- `TECH_STACK.md`: detailed breakdown of frontend, backend, database, storage, and tooling
