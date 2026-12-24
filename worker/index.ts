@@ -334,6 +334,67 @@ app.delete('/api/books/:id/highlights/:highlightId', async (c) => {
   return c.json({ ok: true })
 })
 
+app.post('/api/messages', async (c) => {
+  const userId = c.get('userId')
+  const body = await c.req
+    .json<{ type?: string; subject?: string; body?: string }>()
+    .catch(() => ({}) as { type?: string; subject?: string; body?: string })
+  const type = ['request', 'help', 'feedback'].includes(body.type ?? '') ? (body.type as string) : 'request'
+  const subject = String(body.subject ?? '').trim()
+  const messageBody = String(body.body ?? '').trim()
+  if (!subject || !messageBody) {
+    return c.json({ error: 'Subject and message are required.' }, 400)
+  }
+
+  const db = sql(c)
+  const userRows = (await db.query('SELECT email, name FROM users WHERE id = $1', [userId])) as {
+    email: string
+    name: string
+  }[]
+  const userEmail = userRows[0]?.email ?? ''
+  const userName = userRows[0]?.name ?? ''
+  const msgId = crypto.randomUUID()
+  const now = Date.now()
+  await db.query(
+    `INSERT INTO messages (id, user_id, user_email, user_name, type, subject, body, status, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'open', $8)`,
+    [msgId, userId, userEmail, userName, type, subject, messageBody, now],
+  )
+  return c.json(
+    { id: msgId, user_id: userId, user_email: userEmail, user_name: userName, type, subject, body: messageBody, status: 'open', created_at: now },
+    201,
+  )
+})
+
+app.get('/api/messages', async (c) => {
+  if (!isAdmin(c)) return adminOnly(c)
+  const db = sql(c)
+  const rows = await db.query(
+    `SELECT id, user_id, user_email, user_name, type, subject, body, status, created_at::float8 AS created_at
+     FROM messages
+     ORDER BY CASE WHEN status = 'open' THEN 0 ELSE 1 END, created_at DESC`,
+  )
+  return c.json(rows)
+})
+
+app.patch('/api/messages/:id', async (c) => {
+  if (!isAdmin(c)) return adminOnly(c)
+  const body = await c.req.json<{ status?: string }>().catch(() => ({}) as { status?: string })
+  if (body.status !== 'open' && body.status !== 'resolved') {
+    return c.json({ error: 'Status must be open or resolved.' }, 400)
+  }
+  const db = sql(c)
+  await db.query('UPDATE messages SET status = $2 WHERE id = $1', [c.req.param('id'), body.status])
+  return c.json({ ok: true })
+})
+
+app.delete('/api/messages/:id', async (c) => {
+  if (!isAdmin(c)) return adminOnly(c)
+  const db = sql(c)
+  await db.query('DELETE FROM messages WHERE id = $1', [c.req.param('id')])
+  return c.json({ ok: true })
+})
+
 app.onError((err, c) => {
   console.error(err)
   return c.json({ error: 'Something went wrong on the server.' }, 500)

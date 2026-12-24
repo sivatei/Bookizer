@@ -6,7 +6,8 @@ Neon Postgres for data and PDF/cover storage, Clerk for accounts.
 **Built so far:** sign in with Clerk, admin upload/edit/delete (live cover preview, title, author, multi-category tags,
 description), search, category filter, sorting, book details view with 5-star ratings and reading lists (Want to read / Reading / Finished),
 in-browser PDF reader with zoom, automatic last-page saving, bookmarks & notes, text highlights,
-full-screen theme customization (light/dark/sepia modes, colors, fonts, text size, header style, and layout),
+user help & book request contact form with an admin messages inbox,
+full-screen theme customization (light/dark modes, color palettes, and font styles),
 responsive layout for phone, tablet, and desktop.
 
 ## 1. Accounts you need (all have free plans)

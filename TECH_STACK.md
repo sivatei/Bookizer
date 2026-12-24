@@ -34,7 +34,7 @@ Browser (React SPA + react-pdf)
 | --- | --- | --- |
 | **Cloudflare Workers** | `compatibility_date: 2025-06-01`, `nodejs_compat` | Serverless runtime hosting both the API and static SPA assets (`worker/index.ts`) |
 | **Hono** | `^5.0.5` | Lightweight HTTP web framework for `/api/*` routes and auth middleware |
-| **Neon Postgres** | `@neondatabase/serverless` (`DATABASE_URL`) | Serverless Postgres database storing `users`, `books`, `user_books`, `bookmarks`, `highlights`, and `book_files` (`BYTEA` PDFs & covers) (`schema.sql`) |
+| **Neon Postgres** | `@neondatabase/serverless` (`DATABASE_URL`) | Serverless Postgres database storing `users`, `books`, `user_books`, `bookmarks`, `highlights`, `messages`, and `book_files` (`BYTEA` PDFs & covers) (`schema.sql`) |
 | **Clerk Backend** | `^3.41.0` | Server-side JWT verification (`verifyToken`) on every `/api/*` request (`@clerk/backend`) |
 
 ---
@@ -63,7 +63,7 @@ Browser (React SPA + react-pdf)
 - [`package.json`](package.json) — Dependencies and npm scripts
 - [`wrangler.jsonc`](wrangler.jsonc) — Cloudflare Worker and Assets configuration
 - [`vite.config.ts`](vite.config.ts) — Vite + React plugin and `/api` dev proxy
-- [`schema.sql`](schema.sql) — Neon Postgres schema (`users`, `books`, `user_books`, `bookmarks`, `highlights`, `book_files`)
+- [`schema.sql`](schema.sql) — Neon Postgres schema (`users`, `books`, `user_books`, `bookmarks`, `highlights`, `messages`, `book_files`)
 - [`worker/index.ts`](worker/index.ts) — Hono API and Clerk JWT middleware
 - [`src/App.tsx`](src/App.tsx) — Root application, routing, and Clerk auth wrapper
 - [`src/components/Reader.tsx`](src/components/Reader.tsx) — `react-pdf` reader with zoom, keyboard navigation, and progress saving

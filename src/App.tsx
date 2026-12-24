@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Show, SignInButton, UserButton, useAuth } from '@clerk/react'
 import { BookOpen, Bookmark, LogIn, Star } from 'lucide-react'
 import { api, setTokenGetter } from './api'
+import ContactControls from './components/ContactControls'
 import Library from './components/Library'
 import ThemeControls from './components/ThemeControls'
 
@@ -31,6 +32,9 @@ export default function App() {
             <span>Bookizer</span>
           </Link>
           <div className="bar-right">
+            <Show when="signed-in">
+              <ContactControls isAdmin={isAdmin} />
+            </Show>
             <ThemeControls />
             <Show when="signed-in">
               <UserButton />

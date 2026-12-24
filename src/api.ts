@@ -1,5 +1,19 @@
 export type Status = 'want' | 'reading' | 'finished'
 export type HighlightColor = 'yellow' | 'green' | 'blue' | 'pink'
+export type MessageType = 'request' | 'help' | 'feedback'
+export type MessageStatus = 'open' | 'resolved'
+
+export type UserMessage = {
+  id: string
+  user_id: string
+  user_email: string
+  user_name: string
+  type: MessageType
+  subject: string
+  body: string
+  status: MessageStatus
+  created_at: number
+}
 
 export type Bookmark = {
   id: string
@@ -97,5 +111,22 @@ export const api = {
     })).json(),
   deleteHighlight: async (id: string, highlightId: string) => {
     await call(`/api/books/${id}/highlights/${highlightId}`, { method: 'DELETE' })
+  },
+  sendMessage: async (body: { type: MessageType; subject: string; body: string }): Promise<UserMessage> =>
+    (await call('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })).json(),
+  messages: async (): Promise<UserMessage[]> => (await call('/api/messages')).json(),
+  updateMessageStatus: async (id: string, status: MessageStatus) => {
+    await call(`/api/messages/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    })
+  },
+  deleteMessage: async (id: string) => {
+    await call(`/api/messages/${id}`, { method: 'DELETE' })
   },
 }

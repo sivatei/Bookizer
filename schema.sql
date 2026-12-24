@@ -54,3 +54,15 @@ CREATE TABLE IF NOT EXISTS users (
   created_at BIGINT NOT NULL,
   last_seen  BIGINT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS messages (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  user_email TEXT NOT NULL DEFAULT '',
+  user_name  TEXT NOT NULL DEFAULT '',
+  type       TEXT NOT NULL DEFAULT 'request',
+  subject    TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'open',
+  created_at BIGINT NOT NULL
+);

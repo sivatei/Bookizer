@@ -149,6 +149,20 @@ mark.hl { color: transparent; border-radius: 2px; }
 .ann-quote { margin: 0; font-size: .85rem; font-style: italic; }
 .ann-note { margin: 0; font-size: .85rem; color: var(--muted); white-space: pre-wrap; }
 
+.inbox-btn { position: relative; }
+.inbox-badge { position: absolute; top: .2rem; right: .2rem; min-width: 1.05rem; height: 1.05rem; padding: 0 .25rem; border-radius: 999px; background: var(--danger); color: #fff; font-size: .68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.msg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.msg-card { padding: .85rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); display: grid; gap: .45rem; }
+.msg-card.resolved { opacity: .72; }
+.msg-top, .msg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.msg-badges { display: flex; align-items: center; gap: .4rem; }
+.msg-status { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.msg-status.open { color: var(--accent-ink); }
+.msg-subject { font-size: 1rem; }
+.msg-body { margin: 0; font-size: .9rem; white-space: pre-wrap; line-height: 1.5; }
+.msg-actions { display: flex; gap: .4rem; }
+.msg-actions .btn { min-height: 2rem; padding: .3rem .65rem; font-size: .82rem; }
+
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 .theme-dialog { width: min(34rem, calc(100vw - 2rem)); }
