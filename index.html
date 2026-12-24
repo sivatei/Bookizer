@@ -7,6 +7,19 @@
     <link rel="icon" type="image/png" href="/logo.png" />
     <title>Bookizer</title>
     <script>
+      // Polyfill ES2023/2024 APIs missing on older iOS Safari (e.g. iPhone X / iOS 16).
+      if (typeof Promise.withResolvers !== 'function') {
+        Promise.withResolvers = function () {
+          var resolve, reject;
+          var promise = new Promise(function (res, rej) { resolve = res; reject = rej; });
+          return { promise: promise, resolve: resolve, reject: reject };
+        };
+      }
+      if (typeof URL.canParse !== 'function') {
+        URL.canParse = function (url, base) {
+          try { new URL(url, base); return true; } catch (e) { return false; }
+        };
+      }
       // Apply the saved theme before first paint to avoid a flash.
       try {
         var t = JSON.parse(localStorage.getItem('bookizer-theme') || '{}');

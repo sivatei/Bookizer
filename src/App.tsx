@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Show, SignInButton, UserButton, useAuth } from '@clerk/react'
 import { BookOpen, Bookmark, LogIn, Star } from 'lucide-react'
 import { api, setTokenGetter } from './api'
 import Library from './components/Library'
-import Reader from './components/Reader'
 import ThemeControls from './components/ThemeControls'
+
+const Reader = lazy(() => import('./components/Reader'))
 
 export default function App() {
   const { getToken, isLoaded, isSignedIn } = useAuth()
@@ -37,7 +38,11 @@ export default function App() {
           </div>
         </header>
       )}
-      {isLoaded && (
+      {!isLoaded ? (
+        <p className="note" style={{ padding: '2.5rem 1rem', textAlign: 'center' }}>
+          Loading…
+        </p>
+      ) : (
         <>
           <Show when="signed-out">
             <main className="welcome">
@@ -76,10 +81,12 @@ export default function App() {
             </main>
           </Show>
           <Show when="signed-in">
-            <Routes>
-              <Route path="/" element={<Library isAdmin={isAdmin} />} />
-              <Route path="/read/:id" element={<Reader />} />
-            </Routes>
+            <Suspense fallback={<p className="note" style={{ padding: '2.5rem 1rem', textAlign: 'center' }}>Opening reader…</p>}>
+              <Routes>
+                <Route path="/" element={<Library isAdmin={isAdmin} />} />
+                <Route path="/read/:id" element={<Reader />} />
+              </Routes>
+            </Suspense>
           </Show>
         </>
       )}

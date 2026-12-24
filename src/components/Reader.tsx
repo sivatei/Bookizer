@@ -4,7 +4,7 @@ import { ArrowLeft, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, Highlig
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
-import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import workerSrc from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { api, Book, Bookmark, Highlight, HighlightColor } from '../api'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
