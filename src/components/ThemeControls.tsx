@@ -182,9 +182,14 @@ export default function ThemeControls() {
       >
         {theme.mode === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
       </button>
-      <button className="btn ghost" type="button" onClick={() => dialogRef.current?.showModal()}>
-        <Palette size={16} aria-hidden="true" />
-        <span>Theme</span>
+      <button
+        className="btn ghost icon-btn"
+        type="button"
+        onClick={() => dialogRef.current?.showModal()}
+        title="Theme"
+        aria-label="Theme"
+      >
+        <Palette size={18} aria-hidden="true" />
       </button>
 
       <dialog
